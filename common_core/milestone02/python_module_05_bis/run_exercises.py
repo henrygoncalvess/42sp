@@ -45,7 +45,8 @@ def run_command(msg: str, command: str) -> None:
     subprocess.run(command, shell=True, cwd=script_directory)
 
 
-run_command("🔍 Running mypy . --strict", "mypy . --strict")
+run_command("🔍 Running mypy . --strict --exclude lab_env",
+            "mypy . --strict --exclude lab_env")
 run_command("🔍 Running flake8", "flake8")
 print()
 
