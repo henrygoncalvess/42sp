@@ -10,7 +10,8 @@
 # alias dbg=c_debug()
 
 #zsh-users/zsh-autosuggestions If you come from bash you might have to change your $PATH.
-export PATH="$PATH:/usr/local/bin:$HOME/bin:$HOME/.local/bin:$HOME/.local/kitty.app/bin"
+# ~/.local/bin na frente: o nvim (e rg/fd/lazygit/tree-sitter) instalado sem sudo ganha do antigo do sistema
+export PATH="$HOME/.local/bin:$PATH:/usr/local/bin:$HOME/bin:$HOME/.local/kitty.app/bin"
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
@@ -22,7 +23,7 @@ export NVM_DIR="$HOME/.nvm"
 export ZSH="$HOME/.oh-my-zsh"
 
 # plugins exports
-export FZF_BASE="/usr/bin/fzf"
+# fzf: instalado em ~/.local/bin pelo scripts/import_conf.sh (o plugin usa `fzf --zsh`)
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time Oh My Zsh is loaded, in which case,
@@ -133,6 +134,6 @@ source $ZSH/oh-my-zsh.sh
 # aliases
 
 if command -v oh-my-posh &> /dev/null; then
-  eval "$(oh-my-posh init zsh --config "$HOME/42sp/conf_posh/.config/oh_my_posh_config/my-theme.omp.json")"
+  eval "$(oh-my-posh init zsh --config "$HOME/.config/oh_my_posh_config/my-theme.omp.json")"
 fi
 
