@@ -19,8 +19,17 @@ def load_reagent(name: str, purpose: str) -> bool:
     return True
 
 
+def show_pip_vs_poetry() -> None:
+    print("pip vs Poetry:")
+    print("  requirements.txt declares what to install; "
+          "pip resolves it at install time.")
+    print("  pyproject.toml declares the same constraints, "
+          "and Poetry pins the resolved")
+    print("  versions in poetry.lock so every install is identical.\n")
+
+
 def main() -> None:
-    print("LOADING STATUS: Loading reagents...")
+    print("\nREAGENT STATUS: Loading reagents...")
     print()
     print("Checking dependencies:")
     missing: list[str] = []
@@ -34,7 +43,8 @@ def main() -> None:
         print("    with pip:    pip install -r requirements.txt")
         print("    with Poetry: poetry install")
     else:
-        print("All reagents loaded. The laboratory is ready!")
+        show_pip_vs_poetry()
+        print("All reagents present and accounted for.")
 
 
 if __name__ == "__main__":
