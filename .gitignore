@@ -4,3 +4,6 @@ conf_code/.vscode/*
 !conf_code/.config/Code/User/settings.json
 !conf_code/.config/Code/User/keybindings.json
 conf_code/.vscode/extensions.json
+
+# Gerada pelo examshell a cada simulado
+common_core/42_examshell/rendu/
