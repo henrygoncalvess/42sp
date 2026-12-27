@@ -1,0 +1,17 @@
+# Configuracao padrao do A-Maze-ing (uma KEY=VALUE por linha)
+
+# Tamanho em celulas
+WIDTH=19
+HEIGHT=13
+
+# Posicoes x,y (0,0 = canto superior esquerdo)
+ENTRY=0,0
+EXIT=18,12
+
+OUTPUT_FILE=maze.txt
+
+# True = um unico caminho | False = com loops e sem becos
+PERFECT=False
+
+# Opcional: a mesma SEED gera sempre o mesmo labirinto
+SEED=42
