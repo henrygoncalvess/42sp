@@ -8,46 +8,38 @@ def in_virtual_env() -> bool:
 
 
 def show_open_laboratory() -> None:
-    print("LABORATORY STATUS: You are working in the open")
+    print("LABORATORY STATUS: Open to the outside world")
     print()
     print(f"Current Python: {sys.executable}")
     print("Virtual Environment: None detected")
     print()
-    print("WARNING: You are in the global environment!")
-    print("Every reagent you install here leaks into the whole system.")
+    print("WARNING: You're working in the global environment!")
+    print("Every package you install here contaminates the whole system.")
     print()
-    print("Global reagent installation path:")
-    for packages_path in site.getsitepackages():
-        print(packages_path)
-    print()
-    print("To seal the laboratory, run:")
+    print("To seal your laboratory:")
     print("python3 -m venv lab_env")
-    print("source lab_env/bin/activate # On Unix")
-    print("lab_env\\Scripts\\activate # On Windows")
+    print("source lab_env/bin/activate  # On Unix")
+    print("lab_env\\Scripts\\activate     # On Windows")
     print()
     print("Then run this program again.")
 
 
 def show_sealed_laboratory() -> None:
-    env_path: str = sys.prefix
-    env_name: str = os.path.basename(env_path)
-    print("LABORATORY STATUS: The laboratory is sealed")
+    print("LABORATORY STATUS: Sealed inside the laboratory")
     print()
     print(f"Current Python: {sys.executable}")
-    print(f"Virtual Environment: {env_name}")
-    print(f"Environment Path: {env_path}")
+    print(f"Virtual Environment: {os.path.basename(sys.prefix)}")
+    print(f"Environment Path: {sys.prefix}")
     print()
-    print("SUCCESS: You are working in an isolated environment!")
-    print("Safe to install reagents without affecting")
-    print("the global system.")
+    print("SUCCESS: You're in an isolated environment!")
+    print("Safe to install packages without affecting the global system.")
     print()
-    print("Reagent installation path:")
-    for packages_path in site.getsitepackages():
-        print(packages_path)
+    print("Package installation path:")
+    for path in site.getsitepackages():
+        print(path)
 
 
 def main() -> None:
-    print()
     if in_virtual_env():
         show_sealed_laboratory()
     else:

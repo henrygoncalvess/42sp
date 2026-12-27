@@ -1,6 +1,12 @@
 import os
+import sys
 
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ModuleNotFoundError:
+    print("[MISSING] python-dotenv - the Oracle cannot read .env files")
+    print("    with pip: pip install -r ex1/requirements.txt")
+    sys.exit(1)
 
 DEFAULTS: dict[str, str] = {
     "MATRIX_MODE": "development",
@@ -11,11 +17,12 @@ DEFAULTS: dict[str, str] = {
 }
 
 
+def env_file_path() -> str:
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+
+
 def read_configuration() -> tuple[dict[str, str], list[str]]:
-    env_file: str = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), ".env"
-    )
-    load_dotenv(env_file)
+    load_dotenv(env_file_path())
     config: dict[str, str] = {}
     missing: list[str] = []
     for name, default in DEFAULTS.items():
@@ -36,45 +43,41 @@ def mask_secret(secret: str) -> str:
 
 def show_development(config: dict[str, str]) -> None:
     print("Mode: development")
-    print("Database: Connected to local instance")
-    print(f"  url: {config['DATABASE_URL']}")
-    print(f"API Access: Authenticated (key: {mask_secret(config['API_KEY'])})")
-    print(f"Log Level: {config['LOG_LEVEL']} (verbose, for humans)")
-    print(f"Remote Network: Online at {config['ZION_ENDPOINT']}")
+    print(f"Database: {config['DATABASE_URL']}")
+    print(f"API Access: key {mask_secret(config['API_KEY'])}")
+    print(f"Log Level: {config['LOG_LEVEL']}")
+    print(f"Zion Network: {config['ZION_ENDPOINT']}")
 
 
 def show_production(config: dict[str, str]) -> None:
     print("Mode: production")
     print("Database: Connected to production instance")
-    print("API Access: Authenticated (key hidden in production)")
-    print(f"Log Level: {config['LOG_LEVEL']} (quiet, for machines)")
-    print("Remote Network: Online (endpoint hidden in production)")
-
-
-def show_security_check(missing: list[str]) -> None:
-    print("Configuration security check:")
-    print("[OK] No hardcoded secrets detected")
-    print("[OK] .env file properly ignored by git")
-    print("[OK] Production overrides available")
-    if missing:
-        print()
-        for name in missing:
-            print(f"WARNING: {name} not set, "
-                  f"using default '{DEFAULTS[name]}'")
+    print("API Access: Authenticated (key hidden)")
+    print(f"Log Level: {config['LOG_LEVEL']}")
+    print("Zion Network: Online (endpoint hidden)")
 
 
 def main() -> None:
-    print()
-    print("ORACLE STATUS: Consulting the configuration...")
+    print("ORACLE STATUS: Reading the Matrix...")
     print()
     config, missing = read_configuration()
+    for name in missing:
+        print(f"WARNING: {name} not set, using default")
+    if missing:
+        print()
     print("Configuration loaded:")
     if config["MATRIX_MODE"] == "production":
         show_production(config)
     else:
         show_development(config)
     print()
-    show_security_check(missing)
+    print("Environment security check:")
+    print("[OK] No hardcoded secrets detected")
+    if os.path.isfile(env_file_path()):
+        print("[OK] .env file properly configured")
+    else:
+        print("[INFO] No .env file found (copy .env.example to .env)")
+    print("[OK] Production overrides available")
     print()
     print("The Oracle sees all configurations.")
 

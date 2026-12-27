@@ -25,12 +25,11 @@ def show_pip_vs_poetry() -> None:
           "pip resolves it at install time.")
     print("  pyproject.toml declares the same constraints, "
           "and Poetry pins the resolved")
-    print("  versions in poetry.lock so every install is identical.")
+    print("  versions in poetry.lock so every install is identical.\n")
 
 
 def main() -> None:
-    print()
-    print("REAGENT STATUS: Loading reagents...")
+    print("\nREAGENT STATUS: Loading reagents...")
     print()
     print("Checking dependencies:")
     missing: list[str] = []
@@ -38,14 +37,13 @@ def main() -> None:
         if not load_reagent(name, purpose):
             missing.append(name)
     print()
-    show_pip_vs_poetry()
-    print()
     if missing:
         print(f"Missing reagents: {', '.join(missing)}")
-        print("Install them all at once:")
-        print("    with pip:    pip install -r ex0/requirements.txt")
+        print("Install everything at once:")
+        print("    with pip:    pip install -r requirements.txt")
         print("    with Poetry: poetry install")
     else:
+        show_pip_vs_poetry()
         print("All reagents present and accounted for.")
 
 
