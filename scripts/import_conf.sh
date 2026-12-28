@@ -12,7 +12,7 @@
 #  2. Instala em ~/.local, sem sudo, tudo o que essas configs usam:
 #       nvim, ripgrep, fd, lazygit, tree-sitter  (Neovim / LazyVim)
 #       oh-my-zsh + plugins, fzf, oh-my-posh     (zsh)
-#       kitty + fonte Hasklug Nerd Font          (terminal)
+#       kitty + fonte Hasklug Nerd Font          (terminal; a fonte vale também no GNOME Terminal)
 #  3. Clipboard Indicator do GNOME (histórico do Ctrl+C na barra), se a sessão for GNOME.
 #
 # Pode rodar de novo à vontade: refaz os links e atualiza os programas.
@@ -26,6 +26,7 @@ BACKUP="$HOME/.config-backup/$(date +%Y%m%d-%H%M%S)"
 
 NVIM_VERSION="v0.12.6"                        # mesma versão do PC de casa
 TS_VERSION="0.27.2"; TS_BUILD="hc7555a6_0"    # tree-sitter CLI (conda-forge, ver install_treesitter)
+GNOME_TERMINAL_FONT="Hasklug Nerd Font Mono 11"
 CLIPBOARD_UUID="clipboard-indicator@tudmotu.com"
 CLIPBOARD_VERSION="v47"                       # última compatível com o GNOME 42 (Ubuntu 22)
 
@@ -49,8 +50,9 @@ for c in git curl tar unzip; do
   command -v "$c" >/dev/null || { echo "Falta '$c' no sistema (precisa de sudo): peça à bocal." >&2; exit 1; }
 done
 
-latest_tag() {  # sem jq: as máquinas da 42 nem sempre têm
-  curl -fsSL "https://api.github.com/repos/$1/releases/latest" | grep -m1 '"tag_name"' | cut -d'"' -f4
+latest_tag() {  # pelo redirect de /releases/latest: a API do GitHub limita a 60 req/h por IP, e o IP da 42 é compartilhado
+  local url; url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$1/releases/latest") || return 1
+  [[ "$url" == */releases/tag/* ]] && echo "${url##*/tag/}"
 }
 
 # ───────────────────────────── 1. symlinks ─────────────────────────────
@@ -166,8 +168,19 @@ install_font() {  # fonte do kitty.conf (font_family Hasklug Nerd Font)
   local dir="$HOME/.local/share/fonts/HasklugNerdFont"
   mkdir -p "$dir"
   curl -fsSL "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hasklig.tar.xz" | tar -xJ -C "$dir" || return 1
+  # símbolos que a Hasklug não tem (ex.: o ⏵⏵ do Claude Code)
+  curl -fsSL "https://github.com/notofonts/notofonts.github.io/raw/main/fonts/NotoSansSymbols2/hinted/ttf/NotoSansSymbols2-Regular.ttf" \
+    -o "$dir/NotoSansSymbols2-Regular.ttf" || return 1
   command -v fc-cache >/dev/null && fc-cache -f "$dir" >/dev/null
   return 0
+}
+
+font_gnome_terminal() {  # o kitty lê a fonte do kitty.conf; o GNOME Terminal guarda a dele no perfil
+  local id; id=$(gsettings get org.gnome.Terminal.ProfilesList default | tr -d "'")
+  [ -n "$id" ] || return 1
+  say "fonte no GNOME Terminal"
+  local profile="org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:$id/"
+  gsettings set "$profile" use-system-font false && gsettings set "$profile" font "$GNOME_TERMINAL_FONT"
 }
 
 # ───────────────────────────── 3. GNOME ─────────────────────────────
@@ -209,6 +222,9 @@ step "oh-my-posh" install_ohmyposh
 title "Terminal"
 step "kitty" install_kitty
 step "fonte" install_font
+if gsettings list-schemas 2>/dev/null | grep -x org.gnome.Terminal.ProfilesList >/dev/null; then
+  step "fonte do GNOME Terminal" font_gnome_terminal
+fi
 
 if command -v gnome-extensions >/dev/null; then
   title "GNOME"
